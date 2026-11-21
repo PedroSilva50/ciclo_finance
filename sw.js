@@ -1,4 +1,4 @@
-const V = 'ciclo-2026.11.22';
+const V = 'ciclo-2026.11.22-a';
 const CORE = [
   './',
   'index.html',
