@@ -98,22 +98,24 @@ self.addEventListener('fetch', e => {
     u.pathname.endsWith('.html') ||
     u.pathname.endsWith('/');
 
-  /* HTML → rede primeiro (atualizações chegam sempre), cache como recurso */
-  /* HTML → rede primeiro (atualizações chegam sempre), cache como recurso */
+/* HTML → rede primeiro (atualizações chegam sempre), cache como recurso */
   if (isHtml) {
     e.respondWith((async () => {
       try {
         const res = await fetch(r, { cache: 'no-cache' });
         if (res && res.ok) {
           const cleanRes = res.redirected
-            ? new Response(await res.clone().arrayBuffer(), {
+            ? new Response(await res.clone().text(), {
                 status: res.status,
                 statusText: res.statusText,
-                headers: res.headers
+                headers: { 'Content-Type': 'text/html; charset=utf-8' }
               })
             : res;
           const clone = cleanRes.clone();
-          caches.open(V).then(c => c.put('index.html', clone)).catch(() => {});
+          caches.open(V).then(c => {
+            c.put('index.html', clone.clone()).catch(() => {});
+            c.put('./', clone).catch(() => {});
+          }).catch(() => {});
           return cleanRes;
         }
         return res;

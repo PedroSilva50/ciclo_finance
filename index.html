@@ -335,6 +335,9 @@ nav.tabs button.active{color:var(--brand)}
   <div class="sp-t">Gestor de Finanças</div>
   <div class="sp-bar"><i></i></div>
 </div>
+<script>
+setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('bye');setTimeout(function(){if(s.parentNode)s.remove()},500)}},2000);
+</script>
 
 <div id="updateToast" role="status">
   <div class="ut-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -593,6 +596,7 @@ nav.tabs button.active{color:var(--brand)}
 <script>
 /* ================= CICLO · v2026.11.22 ================= */
 const APP_VERSION='ciclo-2026.11.22-d';
+if(typeof Dexie==='undefined'){document.body.innerHTML='<div style="padding:24px;font-family:sans-serif"><h2>Erro ao carregar bibliotecas</h2><p>Verifica se a pasta <b>libs/</b> contém <b>dexie.min.js</b> e <b>chart.umd.js</b>.</p></div>';throw new Error('Dexie não carregado')}
 const db=new Dexie('FinancasDB10');
 db.version(1).stores({settings:'key',categories:'++id,type',transactions:'++id,date,catId',planned:'++id,month',provMov:'++id,date',poupGoals:'++id',poupMov:'++id,date,goalId',incomes:'++id,date'});
 var S={settings:{cycle:20,name:'Utilizador',done:false,provInit:0},categories:[],transactions:[],planned:[],provMov:[],poupGoals:[],poupMov:[],incomes:[],editMode:false,hideValues:false};
@@ -1545,7 +1549,6 @@ function checkUpdate(){
 }
 
 /* ---------- init ---------- */
-/* ---------- init ---------- */
 function hideSplash(){
   const sp=document.getElementById('splash');
   if(!sp)return;
@@ -1553,16 +1556,11 @@ function hideSplash(){
   setTimeout(()=>{sp.classList.add('bye');setTimeout(()=>sp.remove(),500)},reduce?0:750);
 }
 async function init(){
-  const safetyTimer=setTimeout(hideSplash,2500);
   try{
-    await Promise.race([
-      load(),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error('DB timeout')),2000))
-    ]);
+    await load();
   }catch(e){
-    console.warn('Falha ou atraso ao carregar BD no arranque:',e);
+    console.warn('Erro ao carregar BD:',e);
   }
-  clearTimeout(safetyTimer);
   bindHeader();
   hydrateIcons();
   checkUpdate();
@@ -1572,6 +1570,7 @@ async function init(){
 }
 init();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+</script>
 </script>
 </body>
 </html>
