@@ -407,6 +407,8 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
     <div class="hero-fund" id="dFund"></div>
   </div>
 
+  <div id="dashReserveAlert" style="display:none;margin-bottom:12px"></div>
+
   <div class="card">
     <div class="card-hd"><div class="sec-label"><span data-i="home"></span> Despesas Fixas</div><div class="link num" id="fCeil">0 €</div></div>
     <div class="alert info" style="font-size:11px;padding:9px 12px"><span data-i="info"></span> Toca num cartão para registar uma despesa nessa categoria.</div>
@@ -812,6 +814,70 @@ function bindHeader(){
 }
 
 /* ---------- DASH ---------- */
+function normPlanDueDate(p){
+  if(!p.dueDate)return null;
+  const fy=financialYear(),sm=fy.s.getMonth();
+  const pts=p.dueDate.split('-').map(Number);
+  if(pts.length!==3)return null;
+  const m0=pts[1]-1;
+  const y=m0>=sm?fy.s.getFullYear():fy.e.getFullYear();
+  return new Date(y,m0,pts[2]);
+}
+function getReserveDueAlerts(){
+  const fy=financialYear(),sm=fy.s.getMonth();
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const curIdx=(now.getMonth()-sm+12)%12;
+  const items=[];
+  for(const p of S.planned){
+    if(planPaidMov(p))continue;
+    const d=normPlanDueDate(p);
+    if(d){
+      if(d<=today){
+        const diff=Math.round((today-d)/86400000);
+        const late=diff>0;
+        const tag=late?`atraso ${diff}d`:'vence hoje';
+        items.push({p,late,tag,sortKey:d.getTime()});
+      }
+    }else{
+      const pM0=(p.month||1)-1;
+      const pIdx=(pM0-sm+12)%12;
+      if(pIdx<=curIdx){
+        const late=pIdx<curIdx;
+        const tag=late?`${MS[pM0]} em atraso`:'este mês';
+        items.push({p,late,tag,sortKey:new Date(pM0>=sm?fy.s.getFullYear():fy.e.getFullYear(),pM0,28).getTime()});
+      }
+    }
+  }
+  return items.sort((a,b)=>a.sortKey-b.sortKey);
+}
+function goToReservePlan(planId){
+  if(planId){planActions(planId);return}
+  goTo('prov');
+  setTimeout(()=>{const el=document.getElementById('planList');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},80);
+}
+function renderReserveAlert(){
+  const box=document.getElementById('dashReserveAlert');
+  if(!box)return;
+  const items=getReserveDueAlerts();
+  if(!items.length){box.style.display='none';box.innerHTML='';return}
+  const hasLate=items.some(x=>x.late);
+  const bg=hasLate?'var(--bad-soft)':'var(--warn-soft)';
+  const bd=hasLate?'#fecaca':'#fde68a';
+  const fg=hasLate?'var(--bad-text)':'var(--warn-text)';
+  const tot=items.reduce((s,x)=>s+(x.p.amount||0),0);
+  const text=items.length===1
+    ?`${esc(items[0].p.name)} · ${items[0].tag} · ${hv(fmt(items[0].p.amount||0))}`
+    :`${items.length} reservas por pagar · ${hv(fmt(tot))}`;
+  const targetId=items.length===1?items[0].p.id:0;
+  box.style.display='block';
+  box.innerHTML=`<div role="button" tabindex="0" onclick="goToReservePlan(${targetId})" onkeydown="if(event.key==='Enter'||event.key===' ')goToReservePlan(${targetId})" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:${bg};border:1px solid ${bd};color:${fg};border-radius:var(--r-md);padding:10px 14px;cursor:pointer;box-shadow:var(--sh-1)">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+      <span style="display:inline-flex;flex-shrink:0">${ic('alert-triangle',16)}</span>
+      <span class="num" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${text}</span>
+    </div>
+    <span style="display:inline-flex;flex-shrink:0;opacity:.85">${ic('arrow-right',16)}</span>
+  </div>`;
+}
 function renderDash(){
   const c=curCycle();
   const txs=S.transactions.filter(t=>{const d=new Date(t.date+'T00:00:00');return d>=c.s&&d<=c.e});
@@ -837,11 +903,12 @@ function renderDash(){
   document.getElementById('fCeil').textContent=hv(fmt(fix.reduce((s,x)=>s+x.limit,0)));
   document.getElementById('vCeil').textContent=hv(fmt(vars.reduce((s,x)=>s+x.limit,0)));
   document.getElementById('impCeil').textContent=hv(fmt(imp.reduce((s,x)=>s+x.limit,0)));
+  renderReserveAlert();
   renderCatGrid('fList',fix,txs);
   renderCatGrid('vList',vars,txs);
   renderReservas('impList',imp,txs);
   const cm=new Date().getMonth(),nm=(cm+1)%12;
-  const up=S.planned.filter(p=>planVisible(p)||p.month-1===nm).sort((a,b)=>(a.dueDate||'9999')<(b.dueDate||'9999')?-1:1);
+  const up=S.planned.filter(p=>planThisMonth(p)||p.month-1===nm).sort((a,b)=>(a.dueDate||'9999')<(b.dueDate||'9999')?-1:1);
   const nc=document.getElementById('nextCard');
   if(up.length){
     nc.style.display='block';
