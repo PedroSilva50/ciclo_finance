@@ -479,7 +479,7 @@ nav.tabs button.active{color:var(--brand)}
 
   <div class="card">
     <div class="card-hd"><div class="sec-label"><span data-i="clipboard-list"></span> Despesas planeadas</div><button class="link" onclick="openPlanModal()"><span data-i="plus"></span> Adicionar</button></div>
-    <div class="alert info" style="font-size:11px;padding:9px 12px"><span data-i="calendar-days"></span> Visíveis durante todo o mês calendarístico a que dizem respeito. Toca para pagar ou editar.</div>
+    <div class="alert info" style="font-size:11px;padding:9px 12px"><span data-i="calendar-days"></span> Mapa anual permanente: todas as despesas aparecem sempre, em qualquer ano. Só mudam se as editares ou apagares. Toca para pagar ou editar.</div>
     <div class="plan-grid" id="planList"></div>
   </div>
 
@@ -746,13 +746,18 @@ function getDueAlert(p){
   if(diff<=3)return{cls:'soon',color:'var(--warn)',text:`Vence em ${diff} dia${diff!==1?'s':''}`};
   return null;
 }
-function planPaidMov(p){return S.provMov.find(m=>m.type==='gasto'&&m.planId===p.id)}
-function planVisible(p){
-  const cm=new Date().getMonth(),pm=p.month-1;
-  const dm=p.dueDate?new Date(p.dueDate+'T00:00:00').getMonth():pm;
-  const paid=planPaidMov(p);
-  if(paid){const pd=new Date(paid.date+'T00:00:00');return pd.getMonth()===cm||pm===cm||dm===cm}
-  return cm===pm||cm===dm;
+function planPaidMov(p){
+  const fy=financialYear();
+  return S.provMov.find(m=>{
+    if(m.type!=='gasto'||m.planId!==p.id)return false;
+    const d=new Date(m.date+'T00:00:00');
+    return d>=fy.s&&d<=fy.e;
+  });
+}
+function planThisMonth(p){
+  const cm=new Date().getMonth();
+  const dm=p.dueDate?new Date(p.dueDate+'T00:00:00').getMonth():p.month-1;
+  return (p.month-1)===cm||dm===cm;
 }
 
 /* ---------- dados ---------- */
@@ -1129,7 +1134,8 @@ async function saveTx(){
 /* ---------- PROVISÕES ---------- */
 function renderProv(){
   const bal=provBal(),needed=S.planned.reduce((s,p)=>s+p.amount,0);
-  const paid=S.provMov.filter(m=>m.type==='gasto').reduce((s,m)=>s+m.amount,0);
+    const fyP=financialYear();
+  const paid=S.provMov.filter(m=>{if(m.type!=='gasto')return false;const d=new Date(m.date+'T00:00:00');return d>=fyP.s&&d<=fyP.e}).reduce((s,m)=>s+m.amount,0);
   document.getElementById('pBal').textContent=hv(fmt(bal));
   document.getElementById('pBalSub').textContent=hv(S.settings.provInit>0?'Inclui '+fmt(S.settings.provInit)+' de transporte':'Sem transporte inicial');
   document.getElementById('pNeed').textContent=hv(fmt(needed));
@@ -1150,8 +1156,8 @@ function renderProv(){
   else if(bal>=needed-paid)st.innerHTML='<div class="alert ok">'+ic('check',17)+' Provisões suficientes para o plano anual.</div>';
   else st.innerHTML='<div class="alert warn">'+ic('alert-triangle',17)+' Faltam <b>&nbsp;'+hv(fmt(needed-paid-bal))+'</b>. Recomendamos <b>&nbsp;'+hv(fmt(rec))+'/mês</b>.</div>';
   const pl=document.getElementById('planList');
-  const vis=S.planned.filter(planVisible).sort((a,b)=>a.month-b.month);
-  if(!vis.length)pl.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-ic">'+ic('clipboard-list',24)+'</div><p>Sem despesas planeadas para este mês</p></div>';
+  const vis=[...S.planned].sort((a,b)=>a.month-b.month||((a.dueDate||'9999')<(b.dueDate||'9999')?-1:1));
+  if(!vis.length)pl.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-ic">'+ic('clipboard-list',24)+'</div><p>Sem despesas planeadas. Adiciona o teu mapa anual.</p></div>';
   else pl.innerHTML=vis.map(p=>{
     const paidM=planPaidMov(p),al=getDueAlert(p);
     const cls=paidM?'paid':(al&&al.cls==='late'?'late':'pending');
