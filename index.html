@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ciclo">
@@ -591,7 +592,7 @@ nav.tabs button.active{color:var(--brand)}
 
 <script>
 /* ================= CICLO · v2026.11.22 ================= */
-const APP_VERSION='ciclo-2026.11.22';
+const APP_VERSION='ciclo-2026.11.22-d';
 const db=new Dexie('FinancasDB10');
 db.version(1).stores({settings:'key',categories:'++id,type',transactions:'++id,date,catId',planned:'++id,month',provMov:'++id,date',poupGoals:'++id',poupMov:'++id,date,goalId',incomes:'++id,date'});
 var S={settings:{cycle:20,name:'Utilizador',done:false,provInit:0},categories:[],transactions:[],planned:[],provMov:[],poupGoals:[],poupMov:[],incomes:[],editMode:false,hideValues:false};
@@ -1544,16 +1545,30 @@ function checkUpdate(){
 }
 
 /* ---------- init ---------- */
+/* ---------- init ---------- */
+function hideSplash(){
+  const sp=document.getElementById('splash');
+  if(!sp)return;
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{sp.classList.add('bye');setTimeout(()=>sp.remove(),500)},reduce?0:750);
+}
 async function init(){
-  await load();
+  const safetyTimer=setTimeout(hideSplash,2500);
+  try{
+    await Promise.race([
+      load(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('DB timeout')),2000))
+    ]);
+  }catch(e){
+    console.warn('Falha ou atraso ao carregar BD no arranque:',e);
+  }
+  clearTimeout(safetyTimer);
   bindHeader();
   hydrateIcons();
   checkUpdate();
   renderAll();
   if(!S.settings.done)showSetup();else showWelcome();
-  const sp=document.getElementById('splash');
-  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>{sp.classList.add('bye');setTimeout(()=>sp.remove(),500)},reduce?0:750);
+  hideSplash();
 }
 init();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
