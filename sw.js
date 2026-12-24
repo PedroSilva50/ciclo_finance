@@ -2,7 +2,7 @@
    CICLO · Service Worker
    ⚠️ V tem de ser IGUAL ao APP_VERSION do index.html
    ============================================================ */
-const V = 'ciclo-2026.11.22-d';
+const V = 'ciclo-2026.12.24';
 
 /* Críticos: se algum falhar, o SW ativa na mesma (não bloqueia o arranque) */
 const CORE = [

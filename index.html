@@ -83,16 +83,16 @@ img{display:block}
 .w-ver{color:#5f739c;font-size:11px;margin-top:10px;font-weight:600}
 
 /* ---------- HEADER ---------- */
-header{background:linear-gradient(180deg,var(--bg) 62%,transparent);padding:14px 18px 8px;max-width:680px;margin:0 auto}
+header{background:var(--bg);padding:20px 18px 8px;max-width:680px;margin:0 auto;position:relative;z-index:20}
 .brand-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mark{width:38px;height:38px;border-radius:11px;overflow:hidden;flex-shrink:0;box-shadow:var(--sh-brand)}
+.brand-mark{width:38px;height:38px;border-radius:11px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px var(--brand-glow)}
 .brand-mark img{width:100%;height:100%;object-fit:cover}
 .brand-txt{min-width:0}
 .brand-name{font-size:var(--fs-h2);font-weight:var(--fw-black);letter-spacing:-.03em;line-height:1.1}
 .brand-sub{font-size:var(--fs-micro);color:var(--muted);font-weight:var(--fw-med);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdr-actions{display:flex;gap:7px;flex-shrink:0}
-.ibtn{width:40px;height:40px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--sh-1);transition:transform .15s,background .2s;color:var(--ink-2)}
+.ibtn{width:40px;height:40px;border-radius:var(--r-pill);background:var(--surface);border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.08);transition:transform .15s,background .2s;color:var(--ink)}
 .ibtn:active{transform:scale(.92)}
 .ibtn.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-deep)}
 .ibtn.home{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -319,6 +319,8 @@ nav.tabs button.active{color:var(--brand)}
 .cfg-row .s{font-size:var(--fs-micro);color:var(--muted);margin-top:1px}
 .cfg-row input{padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;text-align:right;background:var(--surface);color:var(--ink)}
 .cfg-row input:focus{outline:none;border-color:var(--brand-2)}
+.cfg-row input:disabled{background:var(--line-2);color:var(--muted);border-color:var(--line-2);cursor:not-allowed}
+.btn-locked{background:var(--line-2)!important;color:var(--muted)!important;box-shadow:none!important}
 .foot{text-align:center;padding:18px 10px;color:var(--faint);font-size:var(--fs-micro)}
 .foot b{display:block;color:var(--muted);margin-bottom:3px;font-size:12px}
 
@@ -468,6 +470,8 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
 </div>
 
 <div class="view" id="v-prov">
+  <div class="seg" id="provYearSw"></div>
+  <div class="alert info" id="provYearBanner" style="display:none;font-size:12px"></div>
   <div class="balance-panel" style="--bc:var(--info)">
     <div class="bp-top">
       <div>
@@ -527,15 +531,18 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
 </div>
 
 <div class="view" id="v-cfg">
+  <div class="seg" id="cfgYearSw"></div>
+  <div class="alert info" id="cfgYearBanner" style="display:none;font-size:12px"></div>
   <div class="card">
-    <div class="card-hd"><div class="sec-label"><span data-i="coins"></span> Tetos das reservas mensais</div></div>
+    <div class="card-hd"><div class="sec-label"><span data-i="coins"></span> Tetos das reservas mensais</div><span class="badge b-gold" id="cfgResBadge"></span></div>
     <div class="cfg-row"><div><div class="t">Provisões / mês</div><div class="s">Valor reservado para despesas anuais</div></div><input type="number" step="0.01" id="cfgProvLimit" inputmode="decimal" style="width:100px"></div>
     <div class="cfg-row"><div><div class="t">Poupança / mês</div><div class="s">Valor reservado para poupanças</div></div><input type="number" step="0.01" id="cfgPoupLimit" inputmode="decimal" style="width:100px"></div>
-    <button class="btn btn-primary btn-block btn-sm" style="margin-top:12px" onclick="saveReserveLimits()"><span data-i="save"></span> Guardar tetos</button>
+    <button class="btn btn-primary btn-block btn-sm" id="btnSaveRes" style="margin-top:12px" onclick="saveReserveLimits()"><span data-i="save"></span> Guardar tetos</button>
   </div>
 
   <div class="card">
     <div class="card-hd"><div class="sec-label"><span data-i="tags"></span> Categorias</div><button class="link" onclick="openCatModal()"><span data-i="plus"></span> Nova</button></div>
+    <div id="cfgCatTot" style="font-size:11px;color:var(--muted);font-weight:600;margin:-6px 0 8px"></div>
     <div id="catList"></div>
   </div>
 
@@ -597,12 +604,12 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
 
 <script>
 /* ================= CICLO · v2026.11.22 ================= */
-const APP_VERSION='ciclo-2026.11.22-d';
+const APP_VERSION='ciclo-2026.12.24';
 if(typeof Dexie==='undefined'){document.body.innerHTML='<div style="padding:24px;font-family:sans-serif"><h2>Erro ao carregar bibliotecas</h2><p>Verifica se a pasta <b>libs/</b> contém <b>dexie.min.js</b> e <b>chart.umd.js</b>.</p></div>';throw new Error('Dexie não carregado')}
 const db=new Dexie('FinancasDB10');
 db.version(1).stores({settings:'key',categories:'++id,type',transactions:'++id,date,catId',planned:'++id,month',provMov:'++id,date',poupGoals:'++id',poupMov:'++id,date,goalId',incomes:'++id,date'});
 var S={settings:{cycle:20,name:'Utilizador',done:false,provInit:0},categories:[],transactions:[],planned:[],provMov:[],poupGoals:[],poupMov:[],incomes:[],editMode:false,hideValues:false};
-var cCat=null,cPlan=null,epCallback=null,currentView='dash',sStep=1,_mvTxs=[],_toastTimer=null,_toastFn=null;
+var cCat=null,cPlan=null,epCallback=null,currentView='dash',sStep=1,_mvTxs=[],_toastTimer=null,_toastFn=null,planYear=null;
 
 const fmt=v=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(v||0);
 const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -733,28 +740,85 @@ function closeEP(){document.getElementById('epOverlay').classList.remove('active
 function confirmEP(){const v=document.getElementById('epCur').dataset.cur||'tag';if(epCallback)epCallback(v);closeEP()}
 
 /* ---------- ciclos e ano financeiro ---------- */
-function cycleByEnd(m,y){const st=S.settings.cycle||20;let sm=m-1,sy=y;if(sm<0){sm=11;sy=y-1}return{s:new Date(sy,sm,st),e:new Date(y,m,st-1)}}
-function getCycle(ds){const d=new Date(ds+'T00:00:00'),st=S.settings.cycle||20;let cm,cy;if(d.getDate()>=st){cm=d.getMonth()+1;cy=d.getFullYear()}else{cm=d.getMonth();cy=d.getFullYear()}if(cm>11){cm=0;cy++}const r=cycleByEnd(cm,cy);return{y:cy,m:cm,s:r.s,e:r.e,label:MN[cm]+' '+cy}}
+const toISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function cycleByStart(m,y){const st=S.settings.cycle||20;let em=m+1,ey=y;if(em>11){em=0;ey=y+1}return{s:new Date(y,m,st),e:new Date(ey,em,st-1)}}
+function getCycle(ds){const d=new Date(ds+'T00:00:00'),st=S.settings.cycle||20;let cm=d.getMonth(),cy=d.getFullYear();if(d.getDate()<st){cm--;if(cm<0){cm=11;cy--}}const r=cycleByStart(cm,cy);return{y:cy,m:cm,s:r.s,e:r.e,label:MN[cm]+' '+cy}}
 function curCycle(){return getCycle(td())}
-function financialYear(){
-  const st=S.settings.cycle||20,sm=st===1?1:0,now=new Date();
-  let s=new Date(now.getFullYear(),sm,st);
-  if(now<s)s=new Date(now.getFullYear()-1,sm,st);
-  const e=new Date(s.getFullYear()+1,sm,st-1);
-  return{s,e,year:s.getFullYear(),label:`${s.getDate()} ${MS[s.getMonth()]} ${s.getFullYear()} → ${e.getDate()} ${MS[e.getMonth()]} ${e.getFullYear()}`};
+function fyByYear(y){
+  const st=S.settings.cycle||20;
+  const s=new Date(y,0,st);
+  const e=new Date(y+1,0,st-1);
+  return{s,e,year:y,label:`${s.getDate()} ${MS[s.getMonth()]} ${s.getFullYear()} → ${e.getDate()} ${MS[e.getMonth()]} ${e.getFullYear()}`};
 }
-function getDueAlert(p){
+function fyForDate(dt){
+  const d=dt instanceof Date?dt:new Date(dt+'T00:00:00');
+  const st=S.settings.cycle||20;
+  let y=d.getFullYear();
+  if(d<new Date(y,0,st))y--;
+  return fyByYear(y);
+}
+function financialYear(year){return year!=null?fyByYear(year):fyForDate(new Date())}
+function getPlanYear(){if(planYear==null)planYear=financialYear().year;return planYear}
+function setPlanYear(y){planYear=y;renderView(currentView)}
+function planYearChoices(){
+  const cur=financialYear().year,prev=cur-1,fyP=fyByYear(prev);
+  const hasPrev=S.provMov.some(m=>{const d=new Date(m.date+'T00:00:00');return d>=fyP.s&&d<=fyP.e});
+  return hasPrev?[prev,cur,cur+1]:[cur,cur+1];
+}
+function renderYearSwitch(elId,bannerId){
+  const el=document.getElementById(elId);if(!el)return;
+  const py=getPlanYear(),cur=financialYear().year;
+  el.innerHTML=planYearChoices().map(y=>`<button type="button" class="${y===py?'active':''}" onclick="setPlanYear(${y})">${y}${y===cur?' (atual)':''}</button>`).join('');
+  const bn=document.getElementById(bannerId);
+  if(bn){
+    if(py!==cur){
+      bn.style.display='flex';
+      bn.innerHTML=ic('calendar-days',17)+`<span>A planear <b>${py}</b> · os valores e o painel de <b>${cur}</b> ficam intactos.</span>`;
+    }else bn.style.display='none';
+  }
+}
+function valForYear(baseVal,map,year){
+  if(map&&typeof map==='object'){
+    if(map[year]!=null)return Number(map[year])||0;
+    const keys=Object.keys(map).map(Number).filter(k=>!isNaN(k)&&k<=year).sort((a,b)=>b-a);
+    if(keys.length)return Number(map[keys[0]])||0;
+  }
+  return Number(baseVal)||0;
+}
+function applyYearVal(baseVal,map,year,newVal){
+  const curFY=financialYear().year;
+  const m=Object.assign({},map||{});
+  if(year!==curFY&&m[curFY]==null)m[curFY]=valForYear(baseVal,map,curFY);
+  m[year]=newVal;
+  const nextBase=year===curFY?newVal:(baseVal!=null?baseVal:newVal);
+  return{base:nextBase,map:m};
+}
+function hasYearOverride(map,y){return !!(map&&typeof map==='object'&&map[y]!=null)}
+function planAmount(p,y){return p?valForYear(p.amount,p.amountsByYear,y!=null?y:getPlanYear()):0}
+function catLimit(c,y){return c?valForYear(c.limit,c.limitsByYear,y!=null?y:getPlanYear()):0}
+function normPlanDueDate(p,year){
   if(!p.dueDate)return null;
-  const t=new Date();t.setHours(0,0,0,0);
-  const d=new Date(p.dueDate+'T00:00:00');
+  const fy=financialYear(year!=null?year:getPlanYear());
+  const sm=fy.s.getMonth(),sd=fy.s.getDate();
+  const pts=p.dueDate.split('-').map(Number);
+  if(pts.length!==3)return null;
+  const m0=pts[1]-1,day=pts[2];
+  const y=(m0>sm||(m0===sm&&day>=sd))?fy.s.getFullYear():fy.e.getFullYear();
+  const maxD=new Date(y,m0+1,0).getDate();
+  return new Date(y,m0,Math.min(day,maxD));
+}
+function getDueAlert(p,year){
+  const d=normPlanDueDate(p,year!=null?year:financialYear().year);
+  if(!d)return null;
+  const now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const diff=Math.round((d-t)/86400000);
   if(diff<0)return{cls:'late',color:'var(--bad)',text:`Em atraso ${-diff} dia${diff!==-1?'s':''}`};
   if(diff===0)return{cls:'soon',color:'var(--warn)',text:'Vence hoje'};
   if(diff<=3)return{cls:'soon',color:'var(--warn)',text:`Vence em ${diff} dia${diff!==1?'s':''}`};
   return null;
 }
-function planPaidMov(p){
-  const fy=financialYear();
+function planPaidMov(p,year){
+  const fy=financialYear(year!=null?year:financialYear().year);
   return S.provMov.find(m=>{
     if(m.type!=='gasto'||m.planId!==p.id)return false;
     const d=new Date(m.date+'T00:00:00');
@@ -796,7 +860,7 @@ function renderAll(){
   const c=curCycle(),fy=financialYear();
   const hoje=new Date().toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'});
   document.getElementById('hName').textContent='Ciclo';
-  document.getElementById('hSub').textContent=`${S.settings.name||'Utilizador'} · ${hoje} · Ciclo ${MS[c.m]} ${c.y}`;
+  document.getElementById('hSub').textContent=`Ciclo ${MS[c.m]} ${c.y} · ${S.settings.name||'Utilizador'}`;
   const eye=document.getElementById('eyeBtn');
   eye.className='ibtn'+(S.hideValues?' on':'');eye.innerHTML=ic(S.hideValues?'eye-off':'eye',19);
   const lock=document.getElementById('lockBtn');
@@ -814,23 +878,14 @@ function bindHeader(){
 }
 
 /* ---------- DASH ---------- */
-function normPlanDueDate(p){
-  if(!p.dueDate)return null;
-  const fy=financialYear(),sm=fy.s.getMonth();
-  const pts=p.dueDate.split('-').map(Number);
-  if(pts.length!==3)return null;
-  const m0=pts[1]-1;
-  const y=m0>=sm?fy.s.getFullYear():fy.e.getFullYear();
-  return new Date(y,m0,pts[2]);
-}
 function getReserveDueAlerts(){
   const fy=financialYear(),sm=fy.s.getMonth();
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const curIdx=(now.getMonth()-sm+12)%12;
   const items=[];
   for(const p of S.planned){
-    if(planPaidMov(p))continue;
-    const d=normPlanDueDate(p);
+    if(planPaidMov(p,fy.year))continue;
+    const d=normPlanDueDate(p,fy.year);
     if(d){
       if(d<=today){
         const diff=Math.round((today-d)/86400000);
@@ -851,22 +906,25 @@ function getReserveDueAlerts(){
   return items.sort((a,b)=>a.sortKey-b.sortKey);
 }
 function goToReservePlan(planId){
-  if(planId){planActions(planId);return}
+  const yr=financialYear().year;
+  if(planId){planActions(planId,yr);return}
+  planYear=yr;
   goTo('prov');
   setTimeout(()=>{const el=document.getElementById('planList');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},80);
 }
 function renderReserveAlert(){
   const box=document.getElementById('dashReserveAlert');
   if(!box)return;
+  const fy=financialYear();
   const items=getReserveDueAlerts();
   if(!items.length){box.style.display='none';box.innerHTML='';return}
   const hasLate=items.some(x=>x.late);
   const bg=hasLate?'var(--bad-soft)':'var(--warn-soft)';
   const bd=hasLate?'#fecaca':'#fde68a';
   const fg=hasLate?'var(--bad-text)':'var(--warn-text)';
-  const tot=items.reduce((s,x)=>s+(x.p.amount||0),0);
+  const tot=items.reduce((s,x)=>s+planAmount(x.p,fy.year),0);
   const text=items.length===1
-    ?`${esc(items[0].p.name)} · ${items[0].tag} · ${hv(fmt(items[0].p.amount||0))}`
+    ?`${esc(items[0].p.name)} · ${items[0].tag} · ${hv(fmt(planAmount(items[0].p,fy.year)))}`
     :`${items.length} reservas por pagar · ${hv(fmt(tot))}`;
   const targetId=items.length===1?items[0].p.id:0;
   box.style.display='block';
@@ -885,7 +943,8 @@ function renderDash(){
   const fix=S.categories.filter(x=>x.type==='fixa'&&!x.isInternal);
   const vars=S.categories.filter(x=>x.type==='variavel'&&!x.isInternal);
   const imp=S.categories.filter(x=>x.isInternal);
-  const tC=S.categories.reduce((s,x)=>s+(x.limit||0),0);
+  const fyY=fyForDate(c.s).year;
+  const tC=S.categories.reduce((s,x)=>s+catLimit(x,fyY),0);
   const tS=txs.reduce((s,t)=>s+t.amount,0);
   const totalIn=incs.reduce((s,i)=>s+i.amount,0);
   const disp=totalIn-tS,fundo=totalIn-tC;
@@ -900,24 +959,24 @@ function renderDash(){
     const fc=fundo>=0?'#bbf7d0':'#fed7aa';
     document.getElementById('dFund').innerHTML=`<span>Orçamentado ${hv(fmt(tC))}</span><span>·</span><span>Recebido ${hv(fmt(totalIn))}</span><span>·</span><span>Fundo de maneio <b style="color:${fc}">${hv((fundo>=0?'+':'−')+fmt(Math.abs(fundo)))}</b></span>`;
   }
-  document.getElementById('fCeil').textContent=hv(fmt(fix.reduce((s,x)=>s+x.limit,0)));
-  document.getElementById('vCeil').textContent=hv(fmt(vars.reduce((s,x)=>s+x.limit,0)));
-  document.getElementById('impCeil').textContent=hv(fmt(imp.reduce((s,x)=>s+x.limit,0)));
-  renderReserveAlert();
-  renderCatGrid('fList',fix,txs);
-  renderCatGrid('vList',vars,txs);
-  renderReservas('impList',imp,txs);
+  document.getElementById('fCeil').textContent=hv(fmt(fix.reduce((s,x)=>s+catLimit(x,fyY),0)));
+  document.getElementById('vCeil').textContent=hv(fmt(vars.reduce((s,x)=>s+catLimit(x,fyY),0)));
+  document.getElementById('impCeil').textContent=hv(fmt(imp.reduce((s,x)=>s+catLimit(x,fyY),0)));
+  if(typeof renderReserveAlert==='function')renderReserveAlert();
+  renderCatGrid('fList',fix,txs,fyY);
+  renderCatGrid('vList',vars,txs,fyY);
+  renderReservas('impList',imp,txs,fyY);
   const cm=new Date().getMonth(),nm=(cm+1)%12;
   const up=S.planned.filter(p=>planThisMonth(p)||p.month-1===nm).sort((a,b)=>(a.dueDate||'9999')<(b.dueDate||'9999')?-1:1);
   const nc=document.getElementById('nextCard');
   if(up.length){
     nc.style.display='block';
     document.getElementById('nextPlan').innerHTML=up.map((p,i)=>{
-      const paid=planPaidMov(p),al=getDueAlert(p);
+      const paid=planPaidMov(p,fyY),al=getDueAlert(p,fyY),due=normPlanDueDate(p,fyY),amt=planAmount(p,fyY);
       return `<div class="row" style="${i?'':'padding-top:0'}">
         <div class="row-l"><div class="row-ic" style="color:var(--brand)">${ic(emojiToIcon(p.icon),17)}</div>
-        <div class="row-tx"><div class="row-t">${esc(p.name)}</div><div class="row-s">${MN[p.month-1]}${p.dueDate?' · vence '+new Date(p.dueDate+'T00:00:00').toLocaleDateString('pt-PT'):''} · ${hv(fmt(p.amount))}${al&&!paid?` · <span style="color:${al.color};font-weight:700">${al.text}</span>`:''}</div></div></div>
-        ${paid?'<span class="badge b-ok">'+ic('check',12)+' Pago</span>':`<button class="btn btn-gold btn-sm" onclick="openPayPlan(${p.id})">Pagar</button>`}
+        <div class="row-tx"><div class="row-t">${esc(p.name)}</div><div class="row-s">${MN[p.month-1]}${due?' · vence '+due.toLocaleDateString('pt-PT'):''} · ${hv(fmt(amt))}${al&&!paid?` · <span style="color:${al.color};font-weight:700">${al.text}</span>`:''}</div></div></div>
+        ${paid?'<span class="badge b-ok">'+ic('check',12)+' Pago</span>':`<button class="btn btn-gold btn-sm" onclick="openPayPlan(${p.id},${fyY})">Pagar</button>`}
       </div>`;
     }).join('');
   }else nc.style.display='none';
@@ -929,15 +988,16 @@ function catBg(pct){
   if(pct<100)return `rgba(220,38,38,${0.08+(pct-80)/20*0.12})`;
   return `rgba(220,38,38,${Math.min(0.30,0.20+(pct-100)/100*0.08)})`;
 }
-function renderCatGrid(id,cats,txs){
+function renderCatGrid(id,cats,txs,fyY){
+  const yr=fyY!=null?fyY:fyForDate(curCycle().s).year;
   const el=document.getElementById(id);
   if(!cats.length){el.innerHTML='<div class="empty" style="grid-column:1/-1;padding:18px"><div class="empty-ic">'+ic('tags',24)+'</div><p>Sem categorias. Cria em Mais.</p></div>';return}
   el.innerHTML=cats.map(c=>{
     const sp=txs.filter(t=>t.catId===c.id).reduce((s,t)=>s+t.amount,0);
-    const df=c.limit-sp,pct=c.limit>0?sp/c.limit*100:0;
+    const lim=catLimit(c,yr),df=lim-sp,pct=lim>0?sp/lim*100:0;
     return `<div class="cat-card" style="background:${catBg(pct)}" onclick="quickAddForCat(${c.id})">
       <div class="cat-top"><div class="cat-ic" style="--cc:${c.color};--cc-bg:${c.color}1e">${ic(emojiToIcon(c.icon),17)}</div><div class="cat-nm">${esc(c.name)}</div></div>
-      <div class="cat-amts"><span class="cat-spent num">${hv(fmt(sp))}</span><span class="cat-limit num">/ ${hv(fmt(c.limit))}</span></div>
+      <div class="cat-amts"><span class="cat-spent num">${hv(fmt(sp))}</span><span class="cat-limit num">/ ${hv(fmt(lim))}</span></div>
       <div class="bar"><div class="bar-fill" style="width:${Math.min(100,pct)}%;background:${c.color}"></div></div>
       <div class="cat-foot"><div class="cat-diff ${df>=0?'ok':'bad'} num">${hv(df>=0?'Livre '+fmt(df):'Excedido '+fmt(-df))}</div></div>
     </div>`;
@@ -965,17 +1025,18 @@ function impStatus(sp,limit){
   if(r<=1.01)return{txt:'#059669',lbl:'Completo ✓'};
   return{txt:'#2563eb',lbl:'Excesso +'+fmt(sp-limit)};
 }
-function renderReservas(id,cats,txs){
+function renderReservas(id,cats,txs,fyY){
+  const yr=fyY!=null?fyY:fyForDate(curCycle().s).year;
   const el=document.getElementById(id);
   el.innerHTML=cats.map(c=>{
     const sp=txs.filter(t=>t.catId===c.id).reduce((s,t)=>s+t.amount,0);
-    const st=impStatus(sp,c.limit),pct=c.limit>0?Math.min(100,sp/c.limit*100):0;
+    const lim=catLimit(c,yr),st=impStatus(sp,lim),pct=lim>0?Math.min(100,sp/lim*100):0;
     const tipo=c.name==='__provisao__'?'prov':'poup';
     const closed=sp>0&&!S.editMode;
     const lock=sp>0?`<span class="badge ${closed?'b-gold':'b-ok'}" style="margin-left:auto">${ic(closed?'lock':'unlock',11)} ${closed?'Fechado':'Aberto'}</span>`:'';
     return `<div class="res-card" style="--rc:${st.txt};--rc-bg:${st.txt}1a" onclick="openReserva('${tipo}',${c.id})">
       <div class="res-top"><div class="res-ic">${ic(tipo==='prov'?'piggy-bank':'trending-up',16)}</div><div class="res-nm">${catName(c)}</div>${lock}</div>
-      <div class="res-amts"><span class="res-spent num">${hv(fmt(sp))}</span><span class="res-limit num">/ ${hv(fmt(c.limit))}</span></div>
+      <div class="res-amts"><span class="res-spent num">${hv(fmt(sp))}</span><span class="res-limit num">/ ${hv(fmt(lim))}</span></div>
       <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${st.txt}"></div></div>
       <div class="cat-foot"><div class="cat-diff num" style="color:${st.txt}">${hv(st.lbl)}</div></div>
       <div class="res-hint">${ic(closed?'lock':'plus',11)} ${closed?'Reserva fechada · toca para ver':(sp>0?'Toca para gerir a reserva':'Toca para reservar o valor')}</div>
@@ -997,13 +1058,14 @@ function openReserva(tipo,catId){
   const entries=reserveEntries(catId);
   const sp=entries.reduce((s,t)=>s+t.amount,0);
   if(sp===0){openAporte(tipo,catId);return}
-  const st=impStatus(sp,c.limit);
+  const lim=catLimit(c,fyForDate(curCycle().s).year);
+  const st=impStatus(sp,lim);
   const rows=entries.map(t=>`<div class="row"><div class="row-l"><div class="row-ic" style="color:${st.txt}">${ic('coins',16)}</div><div class="row-tx"><div class="row-t">${esc(t.description||'Reserva')}</div><div class="row-s">${new Date(t.date+'T00:00:00').toLocaleDateString('pt-PT')}</div></div></div><div class="row-r num" style="color:${st.txt}">${hv(fmt(t.amount))}${canEdit()?`<button class="act" onclick="editReserva(${catId},${t.id})" aria-label="Editar">${ic('pencil',15)}</button><button class="act del" onclick="delReserva(${catId},${t.id})" aria-label="Apagar">${ic('trash-2',15)}</button>`:''}</div></div>`).join('');
   openM(ic(tipo==='prov'?'piggy-bank':'trending-up',21)+' Reserva · '+catName(c),`
     <div class="alert ${canEdit()?'info':'gold'}" style="font-size:12px">${ic(canEdit()?'unlock':'lock',17)} ${canEdit()?'Cadeado aberto — podes editar, apagar ou acrescentar.':'Reserva fechada este mês. Abre o cadeado no topo para alterar.'}</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px">
       <div class="num" style="font-size:26px;font-weight:800;color:${st.txt}">${hv(fmt(sp))}</div>
-      <div class="num" style="font-size:12px;color:var(--muted)">objetivo ${hv(fmt(c.limit))} · ${hv(st.lbl)}</div>
+      <div class="num" style="font-size:12px;color:var(--muted)">objetivo ${hv(fmt(lim))} · ${hv(st.lbl)}</div>
     </div>
     ${rows}
     ${canEdit()?`<button class="btn btn-gold btn-block" style="margin-top:12px" onclick="closeM();openAporte('${tipo}',${catId})">${ic('plus',18)} Acrescentar valor</button>`:`<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="closeM()">${ic('check',18)} Fechar</button>`}
@@ -1045,8 +1107,8 @@ function openAporte(tipo,catId){
   const sp=S.transactions.filter(t=>{const d=new Date(t.date+'T00:00:00');return t.catId===catId&&d>=cyc.s&&d<=cyc.e}).reduce((s,t)=>s+t.amount,0);
   const saldo=tipo==='prov'?provBal():poupTotal();
   openM(ic(tipo==='prov'?'piggy-bank':'trending-up',21)+' Reservar · '+catName(c),`
-    <div class="alert gold" style="font-size:12px">${ic('coins',17)} Conta como saída do mês e aumenta o saldo acumulado. Já reservado este mês: <b>&nbsp;${hv(fmt(sp))}</b>&nbsp;/ ${hv(fmt(c.limit))} · Saldo: <b>&nbsp;${hv(fmt(saldo))}</b></div>
-    <div class="fg"><label>Valor (€)</label><input type="number" step="0.01" id="apV" value="${c.limit||''}" inputmode="decimal" placeholder="0,00"></div>
+    <div class="alert gold" style="font-size:12px">${ic('coins',17)} Conta como saída do mês e aumenta o saldo acumulado. Já reservado este mês: <b>&nbsp;${hv(fmt(sp))}</b>&nbsp;/ ${hv(fmt(catLimit(c,fyForDate(cyc.s).year)))} · Saldo: <b>&nbsp;${hv(fmt(saldo))}</b></div>
+    <div class="fg"><label>Valor (€)</label><input type="number" step="0.01" id="apV" value="${catLimit(c,fyForDate(cyc.s).year)||''}" inputmode="decimal" placeholder="0,00"></div>
     <button class="btn btn-gold btn-block" onclick="saveAporte('${tipo}',${catId})">${ic('check',18)} Guardar reserva</button>
     <div class="fg" style="margin-top:10px;margin-bottom:0"><div class="hint">🔒 Ao guardar, o cadeado fecha e a reserva fica bloqueada até o abrires.</div></div>`);
   setTimeout(()=>{const e=document.getElementById('apV');if(e){e.focus();e.select()}},120);
@@ -1070,7 +1132,7 @@ function renderResumo(){
   const cur=curCycle(),sw=document.getElementById('mSwitch');sw.innerHTML='';
   for(let i=-2;i<=2;i++){
     let nm=cur.m+i,ny=cur.y;while(nm<0){nm+=12;ny--}while(nm>11){nm-=12;ny++}
-    const r=cycleByEnd(nm,ny),cyc={m:nm,y:ny,s:r.s,e:r.e};
+    const r=cycleByStart(nm,ny),cyc={m:nm,y:ny,s:r.s,e:r.e};
     const b=document.createElement('button');b.textContent=MS[nm];
     if(nm===cur.m&&ny===cur.y)b.classList.add('active');
     b.onclick=()=>{sw.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderResumoData(cyc)};
@@ -1205,49 +1267,50 @@ async function saveTx(){
 
 /* ---------- PROVISÕES ---------- */
 function renderProv(){
-  const bal=provBal(),needed=S.planned.reduce((s,p)=>s+p.amount,0);
-    const fyP=financialYear();
-  const paid=S.provMov.filter(m=>{if(m.type!=='gasto')return false;const d=new Date(m.date+'T00:00:00');return d>=fyP.s&&d<=fyP.e}).reduce((s,m)=>s+m.amount,0);
+  renderYearSwitch('provYearSw','provYearBanner');
+  const py=getPlanYear(),curFY=financialYear().year,fy=financialYear(py);
+  const bal=provBal(),needed=S.planned.reduce((s,p)=>s+planAmount(p,py),0);
+  const paid=S.provMov.filter(m=>{if(m.type!=='gasto')return false;const d=new Date(m.date+'T00:00:00');return d>=fy.s&&d<=fy.e}).reduce((s,m)=>s+m.amount,0);
   document.getElementById('pBal').textContent=hv(fmt(bal));
-  document.getElementById('pBalSub').textContent=hv(S.settings.provInit>0?'Inclui '+fmt(S.settings.provInit)+' de transporte':'Sem transporte inicial');
+  document.getElementById('pBalSub').textContent=hv(py>curFY?'Saldo atual (transita para '+py+')':(S.settings.provInit>0?'Inclui '+fmt(S.settings.provInit)+' de transporte':'Sem transporte inicial'));
   document.getElementById('pNeed').textContent=hv(fmt(needed));
   document.getElementById('pPaid').textContent=hv(fmt(paid));
   const rec=needed>0?needed/12:0;
-  document.getElementById('pRecLbl').textContent=hv('Guardar/mês: '+fmt(rec));
+  document.getElementById('pRecLbl').textContent=hv('Guardar/mês ('+py+'): '+fmt(rec));
   document.getElementById('pYearLbl').textContent=hv(fmt(needed)+' / ano');
   document.getElementById('pYearBar').style.width=(needed>0?Math.min(100,paid/needed*100):0)+'%';
-  const fy=financialYear();
-  document.getElementById('provYearLbl').textContent='Ano '+fy.year;
+  document.getElementById('provYearLbl').textContent='Ano '+py;
   const cm=new Date().getMonth();
-  const up=S.planned.filter(p=>!planPaidMov(p)).sort((a,b)=>a.month-b.month);
-  const nx=up.find(p=>p.month-1>=cm)||up[0];
-  if(nx){document.getElementById('pNext').textContent=hv(fmt(nx.amount));document.getElementById('pNextSub').textContent=nx.name+' · '+MN[nx.month-1]+(nx.dueDate?' · vence '+new Date(nx.dueDate+'T00:00:00').toLocaleDateString('pt-PT'):'')}
+  const up=S.planned.filter(p=>!planPaidMov(p,py)).sort((a,b)=>a.month-b.month);
+  const nx=py===curFY?(up.find(p=>p.month-1>=cm)||up[0]):up[0];
+  if(nx){const nd=normPlanDueDate(nx,py);document.getElementById('pNext').textContent=hv(fmt(planAmount(nx,py)));document.getElementById('pNextSub').textContent=nx.name+' · '+MN[nx.month-1]+(nd?' · vence '+nd.toLocaleDateString('pt-PT'):'')}
   else{document.getElementById('pNext').textContent='—';document.getElementById('pNextSub').textContent='Sem despesas futuras'}
   const st=document.getElementById('pStatus');
   if(!needed)st.innerHTML='<div class="alert info">'+ic('info',17)+' Adiciona despesas planeadas para ver recomendações.</div>';
-  else if(bal>=needed-paid)st.innerHTML='<div class="alert ok">'+ic('check',17)+' Provisões suficientes para o plano anual.</div>';
+  else if(bal>=needed-paid)st.innerHTML='<div class="alert ok">'+ic('check',17)+' Provisões suficientes para o plano de '+py+'.</div>';
   else st.innerHTML='<div class="alert warn">'+ic('alert-triangle',17)+' Faltam <b>&nbsp;'+hv(fmt(needed-paid-bal))+'</b>. Recomendamos <b>&nbsp;'+hv(fmt(rec))+'/mês</b>.</div>';
   const pl=document.getElementById('planList');
   const vis=[...S.planned].sort((a,b)=>a.month-b.month||((a.dueDate||'9999')<(b.dueDate||'9999')?-1:1));
   if(!vis.length)pl.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-ic">'+ic('clipboard-list',24)+'</div><p>Sem despesas planeadas. Adiciona o teu mapa anual.</p></div>';
   else pl.innerHTML=vis.map(p=>{
-    const paidM=planPaidMov(p),al=getDueAlert(p);
+    const paidM=planPaidMov(p,py),al=paidM?null:getDueAlert(p,py),due=normPlanDueDate(p,py),amt=planAmount(p,py);
+    const rev=(py!==curFY&&hasYearOverride(p.amountsByYear,py))?` <span class="badge b-info" style="font-size:9px;padding:1px 6px">Revisto ${py}</span>`:'';
     const cls=paidM?'paid':(al&&al.cls==='late'?'late':'pending');
-    return `<div class="plan-card ${cls}" onclick="planActions(${p.id})">
+    return `<div class="plan-card ${cls}" onclick="planActions(${p.id},${py})">
       <div class="plan-top"><div class="plan-ic">${ic(emojiToIcon(p.icon),15)}</div><div class="plan-nm">${esc(p.name)}</div></div>
-      <div class="plan-amt num">${hv(fmt(p.amount))}</div>
-      <div class="plan-meta">${MN[p.month-1]} · ${paidM?'✓ Pago':'Pendente'}</div>
-      ${p.dueDate?`<div class="plan-meta">Vence: ${new Date(p.dueDate+'T00:00:00').toLocaleDateString('pt-PT')}</div>`:''}
+      <div class="plan-amt num">${hv(fmt(amt))}</div>
+      <div class="plan-meta">${MN[p.month-1]} · ${paidM?'✓ Pago':'Pendente'}${rev}</div>
+      ${due?`<div class="plan-meta">Vence: ${due.toLocaleDateString('pt-PT')}</div>`:''}
       ${al&&!paidM?`<div class="plan-due" style="color:${al.color}">${ic('alert-triangle',11)} ${al.text}</div>`:''}
       <button class="plan-del" onclick="event.stopPropagation();delPlan(${p.id})" aria-label="Apagar">${ic('x',13)}</button>
     </div>`;
   }).join('');
-  const byM=new Array(12).fill(0);S.planned.forEach(p=>{byM[p.month-1]+=p.amount});
+  const byM=new Array(12).fill(0);S.planned.forEach(p=>{byM[p.month-1]+=planAmount(p,py)});
   if(cPlan){cPlan.destroy();cPlan=null}
-  cPlan=new Chart(document.getElementById('cPlan').getContext('2d'),{type:'bar',data:{labels:MS,datasets:[{data:byM,backgroundColor:byM.map((v,i)=>i===cm?'#f59e0b':v>0?'#1e3a8a':'#e2e8f0'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.parsed.y)}}},scales:{y:{beginAtZero:true,grid:{color:'#eef2f7'},ticks:{callback:v=>v+'€',font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  cPlan=new Chart(document.getElementById('cPlan').getContext('2d'),{type:'bar',data:{labels:MS,datasets:[{data:byM,backgroundColor:byM.map((v,i)=>(py===curFY&&i===cm)?'#f59e0b':v>0?'#1e3a8a':'#e2e8f0'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.parsed.y)}}},scales:{y:{beginAtZero:true,grid:{color:'#eef2f7'},ticks:{callback:v=>v+'€',font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
   const ml=document.getElementById('pMovList');
-  const movs=[...S.provMov].sort((a,b)=>a.date<b.date?1:-1);
-  if(!movs.length)ml.innerHTML='<div class="empty"><p>Sem movimentos</p></div>';
+  const movs=S.provMov.filter(m=>{const d=new Date(m.date+'T00:00:00');return d>=fy.s&&d<=fy.e}).sort((a,b)=>a.date<b.date?1:-1);
+  if(!movs.length)ml.innerHTML='<div class="empty"><p>Sem movimentos em '+py+'</p></div>';
   else ml.innerHTML=movs.slice(0,40).map(m=>{
     const eff=(m.type==='gasto'||m.type==='saida')?-m.amount:m.amount;
     const p=m.planId?S.planned.find(x=>x.id===m.planId):null;
@@ -1255,22 +1318,24 @@ function renderProv(){
     return `<div class="row"><div class="row-l"><div class="row-ic" style="color:${eff<0?'var(--bad)':'var(--ok)'}">${ic(eff<0?'arrow-up-circle':'arrow-down-circle',17)}</div><div class="row-tx"><div class="row-t">${esc(m.description||tl)}</div><div class="row-s">${new Date(m.date+'T00:00:00').toLocaleDateString('pt-PT')} · ${esc(tl)}</div></div></div><div class="row-r ${eff<0?'neg':'pos'} num">${eff<0?'−':'+'}${hv(fmt(Math.abs(eff)))}<button class="act del" onclick="delProvMov(${m.id})" aria-label="Apagar">${ic('trash-2',16)}</button></div></div>`;
   }).join('');
 }
-function planActions(id){
+function planActions(id,year){
   const p=S.planned.find(x=>x.id===id);if(!p)return;
-  const paid=planPaidMov(p),al=getDueAlert(p);
-  openM(ic(emojiToIcon(p.icon),21)+' '+esc(p.name),`
-    <div class="alert ${paid?'ok':'info'}" style="font-size:12px">${ic(paid?'check':'calendar-days',17)} ${MN[p.month-1]} · ${hv(fmt(p.amount))}${p.dueDate?' · vence '+new Date(p.dueDate+'T00:00:00').toLocaleDateString('pt-PT'):''}${al&&!paid?' · <b style="color:'+al.color+'">'+al.text+'</b>':''}${paid?' · já pago':''}</div>
+  const yr=year!=null?year:getPlanYear(),paid=planPaidMov(p,yr),al=paid?null:getDueAlert(p,yr),due=normPlanDueDate(p,yr),amt=planAmount(p,yr);
+  openM(ic(emojiToIcon(p.icon),21)+' '+esc(p.name)+' · '+yr,`
+    <div class="alert ${paid?'ok':'info'}" style="font-size:12px">${ic(paid?'check':'calendar-days',17)} ${MN[p.month-1]} · ${hv(fmt(amt))}${due?' · vence '+due.toLocaleDateString('pt-PT'):''}${al&&!paid?' · <b style="color:'+al.color+'">'+al.text+'</b>':''}${paid?' · já pago':''}</div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      ${paid?'':`<button class="btn btn-gold btn-block" onclick="closeM();openPayPlan(${id})">${ic('check',18)} Pagar com as provisões</button>`}
-      <button class="btn btn-ghost btn-block" onclick="closeM();editPlan(${id})">${ic('pencil',18)} Editar despesa</button>
+      ${paid?'':`<button class="btn btn-gold btn-block" onclick="closeM();openPayPlan(${id},${yr})">${ic('check',18)} Pagar com as provisões</button>`}
+      <button class="btn btn-ghost btn-block" onclick="closeM();editPlan(${id},${yr})">${ic('pencil',18)} Editar despesa (${yr})</button>
     </div>`);
 }
-function openPayPlan(id){
+function openPayPlan(id,year){
   const p=S.planned.find(x=>x.id===id);if(!p)return;
+  const yr=year!=null?year:financialYear().year,curFY=financialYear().year,fy=financialYear(yr);
+  const defDate=yr===curFY?td():toISO(normPlanDueDate(p,yr)||fy.s);
   openM(ic('check',21)+' Pagar · '+esc(p.name),`
-    <div class="alert info" style="font-size:12px">${ic('info',17)} Sai do saldo das provisões. Não conta como gasto do mês (a reserva mensal já contou).</div>
-    <div class="fg"><label>Data</label><input type="date" id="ppDate" value="${td()}"></div>
-    <div class="fg"><label>Valor (€)</label><input type="number" step="0.01" id="ppAmt" value="${p.amount}" inputmode="decimal"></div>
+    <div class="alert info" style="font-size:12px">${ic('info',17)} Sai do saldo das provisões (${yr}). Não conta como gasto do mês (a reserva mensal já contou).</div>
+    <div class="fg"><label>Data</label><input type="date" id="ppDate" value="${defDate}"></div>
+    <div class="fg"><label>Valor (€)</label><input type="number" step="0.01" id="ppAmt" value="${planAmount(p,yr)}" inputmode="decimal"></div>
     <button class="btn btn-gold btn-block" onclick="doPayPlan(${id})">${ic('check',18)} Confirmar pagamento</button>`);
 }
 async function doPayPlan(id){
@@ -1280,25 +1345,35 @@ async function doPayPlan(id){
   await db.provMov.add({type:'gasto',date,description:p?p.name:'',amount,planId:id,fromDash:false});
   closeM();await load();renderAll();toast('Pagamento registado ✓','ok');
 }
-function openPlanModal(ex){
+function openPlanModal(ex,year){
+  const yr=year!=null?year:getPlanYear(),curFY=financialYear().year;
   const p=ex||{name:'',month:new Date().getMonth()+1,amount:0,icon:'clipboard-list',dueDate:''};
   const mo=MN.map((n,i)=>`<option value="${i+1}" ${p.month===i+1?'selected':''}>${n}</option>`).join('');
-  openM(ic('clipboard-list',21)+(ex?' Editar despesa planeada':' Nova despesa planeada'),`
+  const dueVal=ex&&ex.dueDate?toISO(normPlanDueDate(ex,yr)):'';
+  const amtVal=ex?planAmount(ex,yr):'';
+  openM(ic('clipboard-list',21)+(ex?' Editar despesa · '+yr:' Nova despesa · '+yr),`
     <div class="fg"><label>Ícone</label><div style="display:flex;gap:8px;align-items:center"><div class="ep-cur" id="plIconPrev" style="width:48px;height:48px">${ic(emojiToIcon(p.icon),26)}</div><input type="hidden" id="plIconVal" value="${emojiToIcon(p.icon)}"><button type="button" class="btn btn-ghost btn-sm" onclick="emojiPicker(document.getElementById('plIconVal').value,v=>{document.getElementById('plIconPrev').innerHTML=ic(v,26);document.getElementById('plIconVal').value=v})">${ic('smile',16)} Escolher</button></div></div>
     <div class="fg"><label>Nome</label><input type="text" id="plName" value="${esc(p.name)}" placeholder="Ex: IMI, Seguro…"></div>
     <div class="fg"><label>Mês a que diz respeito</label><select id="plMonth">${mo}</select></div>
-    <div class="fg"><label>Data de vencimento (opcional)</label><input type="date" id="plDue" value="${p.dueDate||''}"><div class="hint">Ex: 30/11 para o IMI. Gera alertas de vencimento. Vazio = mês inteiro.</div></div>
-    <div class="fg"><label>Valor (€)</label><input type="number" step="0.01" id="plAmt" value="${p.amount||''}" inputmode="decimal"></div>
-    <button class="btn btn-primary btn-block" onclick="savePlan(${ex?ex.id:'null'})">${ic('save',18)} Guardar</button>`);
+    <div class="fg"><label>Data de vencimento (opcional)</label><input type="date" id="plDue" value="${dueVal}"><div class="hint">Ex: 30/11 para o IMI. Gera alertas de vencimento. Vazio = mês inteiro.</div></div>
+    <div class="fg"><label>Valor (€) · ${yr}</label><input type="number" step="0.01" id="plAmt" value="${amtVal}" inputmode="decimal">${ex&&yr!==curFY?`<div class="hint">Alterar o valor em ${yr} não mexe em ${curFY}.</div>`:''}</div>
+    <button class="btn btn-primary btn-block" onclick="savePlan(${ex?ex.id:'null'},${yr})">${ic('save',18)} Guardar</button>`);
 }
-async function savePlan(id){
+async function savePlan(id,year){
   if(id&&!canEdit()){toastLocked('Desbloqueia para editar despesas planeadas.');return}
+  const yr=year!=null?year:getPlanYear();
   const name=document.getElementById('plName').value.trim(),month=parseInt(document.getElementById('plMonth').value),dueDate=document.getElementById('plDue').value||null,amount=parseFloat(document.getElementById('plAmt').value)||0,icon=document.getElementById('plIconVal').value||'tag';
   if(!name){toast('Nome obrigatório','bad');return}
-  if(id)await db.planned.update(id,{name,month,dueDate,amount,icon});else await db.planned.add({name,month,dueDate,amount,icon});
-  closeM();await load();renderAll();toast('Guardado ✓','ok');
+  if(id){
+    const ex=S.planned.find(x=>x.id===id);
+    const res=applyYearVal(ex?ex.amount:0,ex?ex.amountsByYear:null,yr,amount);
+    await db.planned.update(id,{name,month,dueDate,amount:res.base,amountsByYear:res.map,icon});
+  }else{
+    await db.planned.add({name,month,dueDate,amount,amountsByYear:{[yr]:amount},icon});
+  }
+  closeM();await load();renderAll();toast('Guardado ('+yr+') ✓','ok');
 }
-function editPlan(id){if(!canEdit()){toastLocked('Desbloqueia para editar.');return}const p=S.planned.find(x=>x.id===id);if(p)openPlanModal(p)}
+function editPlan(id,year){if(!canEdit()){toastLocked('Desbloqueia para editar.');return}const p=S.planned.find(x=>x.id===id);if(p)openPlanModal(p,year)}
 async function delPlan(id){
   if(!canEdit()){toastLocked('Desbloqueia para apagar.');return}
   const obj=S.planned.find(x=>x.id===id);if(!obj)return;
@@ -1308,7 +1383,8 @@ async function delPlan(id){
   });
 }
 function openProvAdjust(){
-  const opts=S.planned.map(p=>`<option value="${p.id}" data-amt="${p.amount}" data-name="${esc(p.name)}">${esc(p.name)} (${MN[p.month-1]} · ${fmt(p.amount)})</option>`).join('');
+  const py=getPlanYear();
+  const opts=S.planned.map(p=>{const a=planAmount(p,py);return `<option value="${p.id}" data-amt="${a}" data-name="${esc(p.name)}">${esc(p.name)} (${MN[p.month-1]} · ${fmt(a)})</option>`}).join('');
   openM(ic('sliders-horizontal',21)+' Ajustar saldo das provisões',`
     <div class="fg"><label>Operação</label><select id="paOp" onchange="document.getElementById('paPlanFg').style.display=this.value==='gasto'?'block':'none'"><option value="extra">Adicionar fundos</option><option value="saida">Retirar fundos</option><option value="gasto">Pagar despesa planeada</option></select></div>
     <div class="fg" id="paPlanFg" style="display:none"><label>Qual despesa?</label><select id="paPlan" onchange="const o=this.options[this.selectedIndex];if(o.value){document.getElementById('paV').value=o.dataset.amt;document.getElementById('paDesc').value=o.dataset.name}"><option value="">— Escolhe —</option>${opts}</select></div>
@@ -1390,12 +1466,36 @@ async function delPoupMov(id){
 
 /* ---------- MAIS / CONFIG ---------- */
 function renderCfg(){
+  renderYearSwitch('cfgYearSw','cfgYearBanner');
+  const py=getPlanYear(),curFY=financialYear().year,locked=!canEdit();
   const prov=S.categories.find(c=>c.name==='__provisao__'),poup=S.categories.find(c=>c.name==='__poupanca__');
-  document.getElementById('cfgProvLimit').value=prov?prov.limit:0;
-  document.getElementById('cfgPoupLimit').value=poup?poup.limit:0;
+  const pvVal=catLimit(prov,py),poVal=catLimit(poup,py);
+  const pvEl=document.getElementById('cfgProvLimit'),poEl=document.getElementById('cfgPoupLimit');
+  pvEl.value=pvVal;poEl.value=poVal;
+  pvEl.disabled=locked;poEl.disabled=locked;
+  const rb=document.getElementById('cfgResBadge');
+  if(rb){
+    const revRes=py!==curFY&&(hasYearOverride(prov&&prov.limitsByYear,py)||hasYearOverride(poup&&poup.limitsByYear,py));
+    rb.className='badge '+(locked?'b-gold':'b-ok');
+    rb.innerHTML=ic(locked?'lock':'unlock',11)+' '+(locked?'Bloqueado':'Aberto')+(revRes?' · '+py:'');
+  }
+  const btnRes=document.getElementById('btnSaveRes');
+  if(btnRes){
+    btnRes.className='btn '+(locked?'btn-locked':'btn-primary')+' btn-block btn-sm';
+    btnRes.innerHTML=locked?ic('lock',16)+' Desbloqueia o cadeado para editar':ic('save',16)+' Guardar tetos ('+py+')';
+  }
   const cl=document.getElementById('catList'),all=S.categories.filter(c=>!c.isInternal);
+  const totEl=document.getElementById('cfgCatTot');
+  if(totEl){
+    const catTot=all.reduce((s,c)=>s+catLimit(c,py),0),resTot=pvVal+poVal;
+    totEl.textContent=hv('Total mensal ('+py+'): '+fmt(catTot+resTot)+' · categorias '+fmt(catTot)+' + reservas '+fmt(resTot));
+  }
   if(!all.length)cl.innerHTML='<div class="empty"><p>Sem categorias</p></div>';
-  else cl.innerHTML=all.map(c=>`<div class="row"><div class="row-l"><div class="row-ic" style="color:${c.color}">${ic(emojiToIcon(c.icon),17)}</div><div class="row-tx"><div class="row-t">${esc(c.name)}</div><div class="row-s">${c.type==='fixa'?'Fixa':'Variável'} · Teto ${hv(fmt(c.limit))}</div></div></div><div class="row-r"><button class="act" onclick="editCat(${c.id})" aria-label="Editar">${ic('pencil',16)}</button><button class="act del" onclick="delCat(${c.id})" aria-label="Apagar">${ic('trash-2',16)}</button></div></div>`).join('');
+  else cl.innerHTML=all.map(c=>{
+    const lim=catLimit(c,py);
+    const rev=(py!==curFY&&hasYearOverride(c.limitsByYear,py))?` <span class="badge b-info" style="font-size:9px;padding:1px 6px">Revisto ${py}</span>`:'';
+    return `<div class="row"><div class="row-l"><div class="row-ic" style="color:${c.color}">${ic(emojiToIcon(c.icon),17)}</div><div class="row-tx"><div class="row-t">${esc(c.name)}</div><div class="row-s">${c.type==='fixa'?'Fixa':'Variável'} · Teto ${hv(fmt(lim))}${rev}</div></div></div><div class="row-r"><button class="act" onclick="editCat(${c.id})" aria-label="Editar">${ic('pencil',16)}</button><button class="act del" onclick="delCat(${c.id})" aria-label="Apagar">${ic('trash-2',16)}</button></div></div>`;
+  }).join('');
   const gl=document.getElementById('goalList');
   if(!S.poupGoals.length)gl.innerHTML='<div class="empty"><p>Sem objetivos de poupança</p></div>';
   else gl.innerHTML=S.poupGoals.map(g=>`<div class="row"><div class="row-l"><div class="row-ic" style="color:var(--gold-deep)">${ic('target',17)}</div><div class="row-tx"><div class="row-t">${esc(g.name)}</div><div class="row-s">Saldo ${hv(fmt(g.current||0))}</div></div></div><div class="row-r"><button class="act" onclick="editGoal(${g.id})" aria-label="Editar">${ic('pencil',16)}</button><button class="act del" onclick="delGoal(${g.id})" aria-label="Apagar">${ic('trash-2',16)}</button></div></div>`).join('');
@@ -1409,12 +1509,13 @@ function renderCfg(){
 }
 async function saveReserveLimits(){
   if(!canEdit()){toastLocked('Desbloqueia para alterar os tetos.');return}
+  const py=getPlanYear();
   const pv=parseFloat(document.getElementById('cfgProvLimit').value)||0,po=parseFloat(document.getElementById('cfgPoupLimit').value)||0;
   if(pv<0||po<0){toast('Valores inválidos','bad');return}
   const prov=S.categories.find(c=>c.name==='__provisao__'),poup=S.categories.find(c=>c.name==='__poupanca__');
-  if(prov)await db.categories.update(prov.id,{limit:pv});
-  if(poup)await db.categories.update(poup.id,{limit:po});
-  await load();renderAll();toast('Tetos guardados ✓','ok');
+  if(prov){const r=applyYearVal(prov.limit,prov.limitsByYear,py,pv);await db.categories.update(prov.id,{limit:r.base,limitsByYear:r.map})}
+  if(poup){const r=applyYearVal(poup.limit,poup.limitsByYear,py,po);await db.categories.update(poup.id,{limit:r.base,limitsByYear:r.map})}
+  await load();renderAll();toast('Tetos guardados ('+py+') ✓','ok');
 }
 async function saveProvInit(){
   if(!canEdit()){toastLocked('Desbloqueia o cadeado para alterar o saldo inicial.');return}
@@ -1429,35 +1530,41 @@ async function saveCfg(){
 }
 const CAT_COLORS=['#1e3a8a','#059669','#d97706','#dc2626','#8b5cf6','#ec4899','#0d9488','#e11d48','#0284c7','#65a30d'];
 function openCatModal(){
+  const py=getPlanYear();
   openM(ic('tags',21)+' Nova categoria',`
     <div class="fg"><label>Ícone</label><div style="display:flex;gap:8px;align-items:center"><div class="ep-cur" id="cIconPrev" style="width:48px;height:48px">${ic('tag',26)}</div><input type="hidden" id="cIconVal" value="tag"><button type="button" class="btn btn-ghost btn-sm" onclick="emojiPicker(document.getElementById('cIconVal').value,v=>{document.getElementById('cIconPrev').innerHTML=ic(v,26);document.getElementById('cIconVal').value=v})">${ic('smile',16)} Escolher</button></div></div>
     <div class="fg"><label>Tipo</label><select id="cType"><option value="fixa">Fixa</option><option value="variavel">Variável</option></select></div>
     <div class="fg"><label>Nome</label><input type="text" id="cName" placeholder="Ex: Ginásio"></div>
-    <div class="fg"><label>Teto mensal (€)</label><input type="number" step="0.01" id="cLimit" inputmode="decimal" placeholder="0,00"></div>
+    <div class="fg"><label>Teto mensal (€) · ${py}</label><input type="number" step="0.01" id="cLimit" inputmode="decimal" placeholder="0,00"></div>
     <button class="btn btn-primary btn-block" onclick="saveCat()">${ic('save',18)} Guardar</button>`);
 }
 async function saveCat(){
+  const py=getPlanYear();
   const name=document.getElementById('cName').value.trim(),type=document.getElementById('cType').value,icon=document.getElementById('cIconVal').value||'tag',limit=parseFloat(document.getElementById('cLimit').value)||0;
   if(!name){toast('Nome obrigatório','bad');return}
-  await db.categories.add({name,type,limit,icon,color:CAT_COLORS[S.categories.filter(c=>!c.isInternal).length%CAT_COLORS.length]});
-  closeM();await load();renderAll();toast('Categoria criada ✓','ok');
+  await db.categories.add({name,type,limit,limitsByYear:{[py]:limit},icon,color:CAT_COLORS[S.categories.filter(c=>!c.isInternal).length%CAT_COLORS.length]});
+  closeM();await load();renderAll();toast('Categoria criada ('+py+') ✓','ok');
 }
 function editCat(id){
   if(!canEdit()){toastLocked('Desbloqueia para editar categorias.');return}
   const c=S.categories.find(x=>x.id===id);if(!c)return;
-  openM(ic('pencil',21)+' Editar categoria',`
+  const py=getPlanYear(),curFY=financialYear().year;
+  openM(ic('pencil',21)+' Editar categoria · '+py,`
     <div class="fg"><label>Ícone</label><div style="display:flex;gap:8px;align-items:center"><div class="ep-cur" id="cIconPrev" style="width:48px;height:48px">${ic(emojiToIcon(c.icon),26)}</div><input type="hidden" id="cIconVal" value="${emojiToIcon(c.icon)}"><button type="button" class="btn btn-ghost btn-sm" onclick="emojiPicker(document.getElementById('cIconVal').value,v=>{document.getElementById('cIconPrev').innerHTML=ic(v,26);document.getElementById('cIconVal').value=v})">${ic('smile',16)} Escolher</button></div></div>
     <div class="fg"><label>Nome</label><input type="text" id="cName" value="${esc(c.name)}"></div>
     <div class="fg"><label>Tipo</label><select id="cType"><option value="fixa" ${c.type==='fixa'?'selected':''}>Fixa</option><option value="variavel" ${c.type==='variavel'?'selected':''}>Variável</option></select></div>
-    <div class="fg"><label>Teto mensal (€)</label><input type="number" step="0.01" id="cLimit" value="${c.limit}" inputmode="decimal"></div>
+    <div class="fg"><label>Teto mensal (€) · ${py}</label><input type="number" step="0.01" id="cLimit" value="${catLimit(c,py)}" inputmode="decimal">${py!==curFY?`<div class="hint">Alterar o teto em ${py} não mexe em ${curFY}. Nome, tipo e ícone são partilhados.</div>`:''}</div>
     <button class="btn btn-primary btn-block" onclick="updCat(${id})">${ic('save',18)} Guardar</button>`);
 }
 async function updCat(id){
   if(!canEdit()){toastLocked();return}
+  const c=S.categories.find(x=>x.id===id);if(!c)return;
+  const py=getPlanYear();
   const name=document.getElementById('cName').value.trim(),type=document.getElementById('cType').value,icon=document.getElementById('cIconVal').value||'tag',limit=parseFloat(document.getElementById('cLimit').value)||0;
   if(!name){toast('Nome obrigatório','bad');return}
-  await db.categories.update(id,{name,type,icon,limit});
-  closeM();await load();renderAll();toast('Categoria atualizada ✓','ok');
+  const res=applyYearVal(c.limit,c.limitsByYear,py,limit);
+  await db.categories.update(id,{name,type,icon,limit:res.base,limitsByYear:res.map});
+  closeM();await load();renderAll();toast('Categoria atualizada ('+py+') ✓','ok');
 }
 async function delCat(id){
   if(!canEdit()){toastLocked('Desbloqueia para apagar.');return}
