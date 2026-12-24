@@ -325,7 +325,55 @@ nav.tabs button.active{color:var(--brand)}
 .foot b{display:block;color:var(--muted);margin-bottom:3px;font-size:12px}
 
 @media (min-width:700px){.cat-grid,.plan-grid{grid-template-columns:repeat(3,1fr)}}
-@media print{body{background:#fff;padding:0}header,nav.tabs,.fab,.no-print,.bp-btn,#updateToast,.toast,.mv-tools{display:none!important}.card,.cat-card,.res-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.view{display:block!important}.welcome,#splash,.setup{display:none!important}}
+#printReport{display:none}
+.pr-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pr-quick button{padding:7px 11px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--brand);border-radius:var(--r-pill);cursor:pointer}
+.pr-quick button:active{background:var(--brand-soft)}
+.pr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.pr-m{display:flex;align-items:center;gap:6px;padding:9px 8px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--surface);cursor:pointer;font-size:12px;font-weight:700;color:var(--ink);user-select:none}
+.pr-m input{width:16px;height:16px;accent-color:var(--brand);flex-shrink:0}
+.pr-m.on{border-color:var(--brand-2);background:var(--brand-soft);color:var(--brand)}
+.pr-m small{display:block;font-size:9px;font-weight:500;color:var(--muted);line-height:1.1}
+.pr-m.empty{opacity:.65}
+.pr-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.pr-opts label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;text-transform:none;letter-spacing:0;margin:0}
+.pr-opts input{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+@media print{
+  @page{margin:12mm}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff!important;padding:0!important;color:#0f172a!important}
+  header,nav.tabs,.fab,.no-print,.bp-btn,#updateToast,.toast,.mv-tools,.welcome,#splash,.setup,.mb,.ep-overlay,.act,.plan-del,.xbtn{display:none!important}
+  .card,.cat-card,.res-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  .view{display:block!important}
+  body.printing-report>*:not(#printReport){display:none!important}
+  body.printing-report #printReport{display:block!important;width:100%;font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;font-size:11px;line-height:1.35;color:#0f172a}
+  .pr-hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:14px}
+  .pr-hd h1{font-size:19px;font-weight:800;color:#1e3a8a;margin:0;letter-spacing:-.02em}
+  .pr-hd .pr-sub{font-size:11px;color:#475569;margin-top:2px}
+  .pr-hd .pr-meta{font-size:10px;color:#64748b;text-align:right}
+  .pr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;break-inside:avoid}
+  .pr-kpi{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#f8fafc}
+  .pr-kpi .k-l{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:700}
+  .pr-kpi .k-v{font-size:15px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .pr-sec{margin-bottom:14px}
+  .pr-sec h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#1e3a8a;border-bottom:1px solid #cbd5e1;padding-bottom:3px;margin:0 0 6px;break-after:avoid}
+  .pr-tbl{width:100%;border-collapse:collapse;font-size:10.5px}
+  .pr-tbl tr{break-inside:avoid}
+  .pr-tbl th,.pr-tbl td{padding:4px 6px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+  .pr-tbl th{background:#f1f5f9;font-weight:700;color:#334155;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em}
+  .pr-tbl td.r,.pr-tbl th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pr-tbl tfoot td{font-weight:800;background:#f8fafc;border-top:1.5px solid #94a3b8;border-bottom:none}
+  .pr-bar{height:5px;background:#e2e8f0;border-radius:4px;overflow:hidden;min-width:50px;display:inline-block;vertical-align:middle;margin-right:5px}
+  .pr-bar i{display:block;height:100%}
+  .pr-month{border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;margin-bottom:11px;break-inside:auto}
+  .pr-month.pb{page-break-before:always;break-before:page}
+  .pr-mhd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:6px;gap:8px;break-inside:avoid;break-after:avoid}
+  .pr-mhd b{font-size:12.5px;color:#0f172a}
+  .pr-mhd span{font-size:10px;color:#475569;font-variant-numeric:tabular-nums}
+  .pr-mhd-sub{font-size:9.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin:6px 0 2px;break-after:avoid}
+  .pr-pos{color:#065f46}.pr-neg{color:#991b1b}.pr-muted{color:#64748b;font-style:italic;font-size:10px}
+  .pr-foot{margin-top:12px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:9.5px;color:#64748b;text-align:center}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -466,7 +514,7 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
     </div>
     <div id="rTxList"></div>
   </div>
-  <button class="btn btn-ghost btn-block no-print" onclick="window.print()"><span data-i="printer"></span> Imprimir relatório</button>
+  <button class="btn btn-ghost btn-block no-print" onclick="openPrintModal()"><span data-i="printer"></span> Imprimir relatório</button>
 </div>
 
 <div class="view" id="v-prov">
@@ -601,10 +649,11 @@ setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.
 
 <div class="mb" id="modal"><div class="sheet"><div class="sheet-grab"></div><button class="xbtn" onclick="closeM()" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h2 id="mTitle">—</h2><div id="mBody"></div></div></div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" style="display:none">Desfazer</button></div>
+<div id="printReport" aria-hidden="true"></div>
 
 <script>
-/* ================= CICLO · v2026.11.22 ================= */
-const APP_VERSION='ciclo-2026.12.24';
+/* ================= CICLO · v2026.12.24 ================= */
+const APP_VERSION='ciclo-2026.12.24_1';
 if(typeof Dexie==='undefined'){document.body.innerHTML='<div style="padding:24px;font-family:sans-serif"><h2>Erro ao carregar bibliotecas</h2><p>Verifica se a pasta <b>libs/</b> contém <b>dexie.min.js</b> e <b>chart.umd.js</b>.</p></div>';throw new Error('Dexie não carregado')}
 const db=new Dexie('FinancasDB10');
 db.version(1).stores({settings:'key',categories:'++id,type',transactions:'++id,date,catId',planned:'++id,month',provMov:'++id,date',poupGoals:'++id',poupMov:'++id,date,goalId',incomes:'++id,date'});
@@ -1264,6 +1313,181 @@ async function saveTx(){
   await db.transactions.add({date,description:desc,catId,amount});
   closeM();await load();renderAll();toast('Despesa guardada ✓','ok');
 }
+
+/* ---------- IMPRESSÃO / RELATÓRIOS ---------- */
+function getPrintYears(){
+  const set=new Set([financialYear().year]);
+  const add=arr=>arr.forEach(x=>{if(x&&x.date)set.add(fyForDate(x.date).year)});
+  add(S.transactions);add(S.incomes);add(S.provMov);
+  return [...set].sort((a,b)=>b-a);
+}
+function cycleHasData(c){
+  const inR=x=>{const d=new Date(x.date+'T00:00:00');return d>=c.s&&d<=c.e};
+  return S.transactions.some(inR)||S.incomes.some(inR);
+}
+function openPrintModal(){
+  const cur=curCycle(),curFY=financialYear().year;
+  const years=getPrintYears();
+  const yOpts=years.map(y=>`<option value="${y}" ${y===curFY?'selected':''}>${y}${y===curFY?' (atual)':''}</option>`).join('');
+  const hideWarn=S.hideValues?`<div class="alert warn" style="font-size:12px">${ic('eye-off',16)} O olho está fechado — os valores vão sair como <b>••••</b>. Abre o olho no topo antes de imprimir se quiseres ver os números.</div>`:'';
+  openM(ic('printer',21)+' Imprimir relatório',`
+    ${hideWarn}
+    <div class="fg"><label>Ano financeiro</label><select id="prYear" onchange="renderPrintMonths()">${yOpts}</select></div>
+    <div class="fg" style="margin-bottom:8px"><label>Meses / ciclos a incluir</label>
+      <div class="pr-quick">
+        <button type="button" onclick="prSelect('cur')">Mês atual</button>
+        <button type="button" onclick="prSelect('data')">Com movimentos</button>
+        <button type="button" onclick="prSelect('all')">Ano todo (12)</button>
+        <button type="button" onclick="prSelect('none')">Limpar</button>
+      </div>
+      <div class="pr-grid" id="prMonths"></div>
+    </div>
+    <div class="pr-opts">
+      <label><input type="checkbox" id="prOptSum" checked> Resumo anual e tabela por mês</label>
+      <label><input type="checkbox" id="prOptCat" checked> Totais por categoria (período escolhido)</label>
+      <label><input type="checkbox" id="prOptDet" checked> Detalhe de entradas e despesas por mês</label>
+      <label><input type="checkbox" id="prOptProv"> Incluir movimentos das reservas (provisões)</label>
+      <label><input type="checkbox" id="prOptBreak"> Quebra de página por mês</label>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="doPrintReport()">${ic('printer',18)} Gerar e imprimir / PDF</button>
+  `);
+  renderPrintMonths(fyForDate(cur.s).year===curFY?[cur.m]:null);
+}
+function renderPrintMonths(preSel){
+  const y=parseInt(document.getElementById('prYear').value);
+  const cur=curCycle(),isCurY=fyForDate(cur.s).year===y;
+  const box=document.getElementById('prMonths');if(!box)return;
+  box.innerHTML=MN.map((_,m)=>{
+    const r=cycleByStart(m,y),has=cycleHasData(r);
+    const chk=Array.isArray(preSel)?preSel.includes(m):(isCurY?m===cur.m:has);
+    const sub=`${r.s.getDate()} ${MS[r.s.getMonth()]}–${r.e.getDate()} ${MS[r.e.getMonth()]}`;
+    return `<label class="pr-m${chk?' on':''}${has?'':' empty'}"><input type="checkbox" value="${m}" ${chk?'checked':''} onchange="this.parentElement.classList.toggle('on',this.checked)"><span>${MS[m]}<small>${sub}</small></span></label>`;
+  }).join('');
+}
+function prSelect(mode){
+  const y=parseInt(document.getElementById('prYear').value);
+  const cur=curCycle(),isCurY=fyForDate(cur.s).year===y;
+  if(mode==='cur'&&!isCurY){toast('O mês atual não pertence a '+y,'bad');return}
+  document.querySelectorAll('#prMonths input[type=checkbox]').forEach(cb=>{
+    const m=parseInt(cb.value);
+    let on=false;
+    if(mode==='all')on=true;
+    else if(mode==='cur')on=(isCurY&&m===cur.m);
+    else if(mode==='data')on=cycleHasData(cycleByStart(m,y));
+    cb.checked=on;
+    cb.parentElement.classList.toggle('on',on);
+  });
+}
+function doPrintReport(){
+  const y=parseInt(document.getElementById('prYear').value);
+  const months=[...document.querySelectorAll('#prMonths input:checked')].map(cb=>parseInt(cb.value)).sort((a,b)=>a-b);
+  if(!months.length){toast('Seleciona pelo menos 1 mês','bad');return}
+  const optSum=document.getElementById('prOptSum').checked;
+  const optCat=document.getElementById('prOptCat').checked;
+  const optDet=document.getElementById('prOptDet').checked;
+  const optProv=document.getElementById('prOptProv').checked;
+  const optBreak=document.getElementById('prOptBreak').checked;
+  if(!optSum&&!optCat&&!optDet&&!optProv){toast('Escolhe pelo menos uma secção','bad');return}
+  const fy=financialYear(y);
+  const dFmt=d=>new Date(d+'T00:00:00').toLocaleDateString('pt-PT');
+  const rFmt=d=>d.toLocaleDateString('pt-PT');
+  const cycles=months.map(m=>{
+    const r=cycleByStart(m,y);
+    const inR=x=>{const d=new Date(x.date+'T00:00:00');return d>=r.s&&d<=r.e};
+    const txs=S.transactions.filter(inR).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    const incs=S.incomes.filter(inR).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    const tI=incs.reduce((s,i)=>s+i.amount,0);
+    const tO=txs.reduce((s,t)=>s+t.amount,0);
+    return{m,s:r.s,e:r.e,txs,incs,tI,tO};
+  });
+  const gIn=cycles.reduce((s,c)=>s+c.tI,0);
+  const gOut=cycles.reduce((s,c)=>s+c.tO,0);
+  const gDiff=gIn-gOut;
+  const gCount=cycles.reduce((s,c)=>s+c.txs.length+c.incs.length,0);
+  const mLabel=months.length===12?'Ano completo (12 ciclos)':months.map(m=>MS[m]).join(', ');
+  let html=`<div class="pr-hd">
+    <div><h1>Ciclo · Relatório Financeiro</h1><div class="pr-sub">${esc(S.settings.name||'Utilizador')} · Ano ${y} (${fy.label}) · ${mLabel}</div></div>
+    <div class="pr-meta">Emitido em ${new Date().toLocaleDateString('pt-PT')}<br>${new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}</div>
+  </div>
+  <div class="pr-kpis">
+    <div class="pr-kpi"><div class="k-l">Total entradas</div><div class="k-v pr-pos">${hv(fmt(gIn))}</div></div>
+    <div class="pr-kpi"><div class="k-l">Total saídas</div><div class="k-v pr-neg">${hv(fmt(gOut))}</div></div>
+    <div class="pr-kpi"><div class="k-l">Diferença</div><div class="k-v ${gDiff>=0?'pr-pos':'pr-neg'}">${hv((gDiff>=0?'':'−')+fmt(Math.abs(gDiff)))}</div></div>
+    <div class="pr-kpi"><div class="k-l">Movimentos</div><div class="k-v">${gCount}</div></div>
+  </div>`;
+  if(optSum){
+    html+=`<div class="pr-sec"><h2>Resumo por mês / ciclo</h2><table class="pr-tbl"><thead><tr><th>Mês</th><th>Período</th><th class="r">Entradas</th><th class="r">Saídas</th><th class="r">Diferença</th></tr></thead><tbody>`+
+      cycles.map(c=>{
+        const df=c.tI-c.tO;
+        return `<tr><td><b>${MN[c.m]}</b></td><td>${rFmt(c.s)} → ${rFmt(c.e)}</td><td class="r pr-pos">${hv(fmt(c.tI))}</td><td class="r pr-neg">${hv(fmt(c.tO))}</td><td class="r ${df>=0?'pr-pos':'pr-neg'}">${hv((df>=0?'':'−')+fmt(Math.abs(df)))}</td></tr>`;
+      }).join('')+
+      `</tbody><tfoot><tr><td colspan="2">Total (${cycles.length} ciclo${cycles.length!==1?'s':''})</td><td class="r pr-pos">${hv(fmt(gIn))}</td><td class="r pr-neg">${hv(fmt(gOut))}</td><td class="r ${gDiff>=0?'pr-pos':'pr-neg'}">${hv((gDiff>=0?'':'−')+fmt(Math.abs(gDiff)))}</td></tr></tfoot></table></div>`;
+  }
+  if(optCat){
+    const byC={};
+    cycles.forEach(c=>c.txs.forEach(t=>{
+      const cat=S.categories.find(x=>x.id===t.catId);
+      const nm=catName(cat);
+      const tp=cat?(cat.isInternal?'Reserva':cat.type==='fixa'?'Fixa':'Variável'):'—';
+      if(!byC[nm])byC[nm]={nm,tp,amt:0,color:(cat&&cat.color)||'#1e3a8a'};
+      byC[nm].amt+=t.amount;
+    }));
+    const rows=Object.values(byC).sort((a,b)=>b.amt-a.amt);
+    if(rows.length){
+      html+=`<div class="pr-sec"><h2>Totais por categoria</h2><table class="pr-tbl"><thead><tr><th>Categoria</th><th>Tipo</th><th class="r">Gasto</th><th class="r">% do total</th></tr></thead><tbody>`+
+        rows.map(x=>{
+          const pct=gOut>0?(x.amt/gOut*100):0;
+          return `<tr><td><b>${esc(x.nm)}</b></td><td>${x.tp}</td><td class="r">${hv(fmt(x.amt))}</td><td class="r"><span class="pr-bar"><i style="width:${Math.min(100,pct)}%;background:${x.color}"></i></span>${pct.toFixed(1).replace('.',',')}%</td></tr>`;
+        }).join('')+
+        `</tbody><tfoot><tr><td colspan="2">Total saídas</td><td class="r">${hv(fmt(gOut))}</td><td class="r">${gOut>0?'100,0%':'—'}</td></tr></tfoot></table></div>`;
+    }
+  }
+  if(optDet){
+    html+=cycles.map((c,idx)=>{
+      const df=c.tI-c.tO;
+      const pb=(optBreak&&idx>0)?' pb':'';
+      let body='';
+      if(!c.incs.length&&!c.txs.length){
+        body='<p class="pr-muted">Sem entradas nem despesas registadas neste ciclo.</p>';
+      }else{
+        if(c.incs.length){
+          body+=`<div class="pr-mhd-sub">Entradas</div><table class="pr-tbl"><thead><tr><th style="width:76px">Data</th><th>Descrição</th><th class="r" style="width:92px">Valor</th></tr></thead><tbody>`+
+            c.incs.map(i=>`<tr><td>${dFmt(i.date)}</td><td>${esc(i.description||i.type||'Entrada')}</td><td class="r pr-pos">+${hv(fmt(i.amount))}</td></tr>`).join('')+
+            `</tbody></table>`;
+        }
+        if(c.txs.length){
+          body+=`<div class="pr-mhd-sub">Despesas</div><table class="pr-tbl"><thead><tr><th style="width:76px">Data</th><th>Descrição</th><th style="width:120px">Categoria</th><th class="r" style="width:92px">Valor</th></tr></thead><tbody>`+
+            c.txs.map(t=>{const cat=S.categories.find(x=>x.id===t.catId);return `<tr><td>${dFmt(t.date)}</td><td>${esc(t.description||catName(cat))}</td><td>${esc(catName(cat))}</td><td class="r pr-neg">−${hv(fmt(t.amount))}</td></tr>`}).join('')+
+            `</tbody></table>`;
+        }
+      }
+      return `<div class="pr-month${pb}"><div class="pr-mhd"><b>${MN[c.m]} ${y} <small style="font-weight:500;color:#64748b">(${rFmt(c.s)} → ${rFmt(c.e)})</small></b><span>Entr. ${hv(fmt(c.tI))} · Saíd. ${hv(fmt(c.tO))} · Dif. ${hv((df>=0?'':'−')+fmt(Math.abs(df)))}</span></div>${body}</div>`;
+    }).join('');
+  }
+  if(optProv){
+    const pm=S.provMov.filter(m=>{const d=new Date(m.date+'T00:00:00');return cycles.some(c=>d>=c.s&&d<=c.e)}).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    const pIn=pm.reduce((s,m)=>(m.type==='gasto'||m.type==='saida')?s:s+m.amount,0);
+    const pOut=pm.reduce((s,m)=>(m.type==='gasto'||m.type==='saida')?s+m.amount:s,0);
+    html+=`<div class="pr-sec"><h2>Movimentos das reservas (provisões)</h2>`;
+    if(!pm.length)html+='<p class="pr-muted">Sem movimentos de provisões nos meses selecionados.</p>';
+    else html+=`<table class="pr-tbl"><thead><tr><th style="width:76px">Data</th><th>Descrição</th><th style="width:120px">Tipo</th><th class="r" style="width:92px">Valor</th></tr></thead><tbody>`+
+      pm.map(m=>{
+        const eff=(m.type==='gasto'||m.type==='saida')?-m.amount:m.amount;
+        const p=m.planId?S.planned.find(x=>x.id===m.planId):null;
+        const tl=m.type==='gasto'?'Pago: '+(p?p.name:'despesa'):({extra:'Adicionado',saida:'Retirado',mensal:'Mensal',ajuste:'Ajuste'}[m.type]||m.type);
+        return `<tr><td>${dFmt(m.date)}</td><td>${esc(m.description||tl)}</td><td>${esc(tl)}</td><td class="r ${eff<0?'pr-neg':'pr-pos'}">${eff<0?'−':'+'}${hv(fmt(Math.abs(eff)))}</td></tr>`;
+      }).join('')+
+      `</tbody><tfoot><tr><td colspan="2">Total do período (Entr. ${hv(fmt(pIn))} · Saíd. ${hv(fmt(pOut))})</td><td>Saldo atual global</td><td class="r">${hv(fmt(provBal()))}</td></tr></tfoot></table>`;
+    html+=`</div>`;
+  }
+  html+=`<div class="pr-foot">Ciclo · Gestor de Finanças · Dados locais neste dispositivo</div>`;
+  const out=document.getElementById('printReport');
+  out.innerHTML=html;
+  document.body.classList.add('printing-report');
+  closeM();
+  setTimeout(()=>{window.print()},180);
+}
+window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-report')});
 
 /* ---------- PROVISÕES ---------- */
 function renderProv(){
